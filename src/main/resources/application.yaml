@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: flatlet
+  data:
+    mongodb:
+      uri: ${MONGO_URI}
+      database: ${MONGO_DATABASE}
+      username: ${MONGO_USERNAME}
+      password: ${MONGO_PASSWORD}
+      reactive-repositories: true
+
+server:
+  port: 80
+
+management:
+  endpoint:
+    health:
+      show-details: always
+    web:
+      exposure:
+        include: health
+
+api:
+  get:
+    page-size: 100

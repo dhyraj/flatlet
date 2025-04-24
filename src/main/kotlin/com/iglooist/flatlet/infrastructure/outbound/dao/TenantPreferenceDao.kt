@@ -1,0 +1,20 @@
+package com.iglooist.flatlet.infrastructure.outbound.dao
+
+import com.iglooist.flatlet.domain.models.TenantPreference
+import com.iglooist.flatlet.domain.repositories.TenantPreferenceRepository
+import com.iglooist.flatlet.infrastructure.outbound.entities.TenantPreferenceEntity
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.data.mongodb.core.ReactiveMongoTemplate
+import org.springframework.data.mongodb.core.query.Query
+import org.springframework.stereotype.Repository
+import reactor.core.publisher.Flux
+
+@Repository("tenantPreference")
+class TenantPreferenceDao(
+    @Autowired private val reactiveMongoTemplate: ReactiveMongoTemplate
+): TenantPreferenceRepository {
+
+    override fun get(query: Query): Flux<TenantPreference> =
+        reactiveMongoTemplate.find(query, TenantPreferenceEntity::class.java)
+            .map { it.toTenantPreference() }
+}
