@@ -14,7 +14,7 @@ import reactor.core.publisher.Flux
 
 
 @RestController
-@RequestMapping("/rh/v1/seekers")
+@RequestMapping("/rh/v1/seeker")
 class TenantPreferenceController(
     @Value("\${api.get.page-size:25}") private val defaultPageSize: Int,
     @Autowired private val tenantPreferenceHelper: TenantPreferenceHelper
