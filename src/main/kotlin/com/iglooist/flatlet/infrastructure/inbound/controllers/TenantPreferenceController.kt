@@ -29,12 +29,17 @@ class TenantPreferenceController(
         @RequestParam(required = false) page: Int?,
         @RequestParam(required = false) size: Int?,
         @RequestParam(required = false) sort: String?,
-        @RequestParam(required = true) locality: String
+        @RequestParam(required = true) locality: String?
     ): Flux<TenantPreferenceDto> {
         logger.info { "Fetching tenants data for city: $city & locality: $locality" }
 
-        return tenantPreferenceHelper.getByLocality(locality, city, page ?: 0, sort, size ?: defaultPageSize).map {
+        return locality?.let { lty ->
+             tenantPreferenceHelper.getByLocality(lty, city, page ?: 0, sort, size ?: defaultPageSize).map {
                 TenantPreferenceDto.from(it)
             }
+        } ?: tenantPreferenceHelper.getByCity(city, page ?: 0, sort, size ?: defaultPageSize).map {
+                TenantPreferenceDto.from(it)
+            }
+
     }
 }

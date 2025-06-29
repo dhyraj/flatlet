@@ -30,7 +30,6 @@ class TenantPreferenceHelper(
         return tenantPreferenceRepository.get(query)
     }
 
-    @Deprecated("Use getByLocality instead")
     fun getByCity(city: String, page: Int? = 0, sort: String? = null, size: Int? = 25): Flux<TenantPreference> {
         val query = Query()
 
