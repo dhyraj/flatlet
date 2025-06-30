@@ -22,4 +22,4 @@ management:
 
 api:
   get:
-    page-size: 100
+    page-size: 24

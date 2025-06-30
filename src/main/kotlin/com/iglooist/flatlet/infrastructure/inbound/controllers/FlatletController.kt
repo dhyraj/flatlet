@@ -30,12 +30,15 @@ class FlatletController(
     ): Flux<FlatletDto> {
         logger.info { "Fetching flatlet data for city: $city & locality: $locality" }
 
-        return locality?.let {
+        return (locality?.let {
             flatletHelper.getByLocality(locality, city, page ?: 0, sort, size ?: defaultPageSize).map {
                 FlatletDto.from(it)
             }
         } ?: flatletHelper.getByCity(city, page ?: 0, sort, size ?: defaultPageSize).map {
             FlatletDto.from(it)
+        }
+        ).also {
+            logger.info { "Fetched ${it.count()} shared flats for city: $city" }
         }
     }
 

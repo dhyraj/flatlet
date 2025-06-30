@@ -1,5 +1,6 @@
 package com.iglooist.flatlet.domain.helpers
 
+import com.iglooist.flatlet.domain.common.CityUtils
 import com.iglooist.flatlet.domain.common.DbFieldConstant.ADDRESS_CITY
 import com.iglooist.flatlet.domain.common.DbFieldConstant.ADDRESS_LOCALITY
 import com.iglooist.flatlet.domain.common.DbUtils.createPageRequest
@@ -21,7 +22,7 @@ class TenantPreferenceHelper(
 
         query.addCriteria(
             Criteria.where(ADDRESS_LOCALITY).isEqualTo(locality)
-                .and(ADDRESS_CITY).isEqualTo(city)
+                .and(ADDRESS_CITY).`in`(CityUtils.getCityNames(city))
         )
 
         val pageRequest = createPageRequest(page, size, sort)
@@ -34,7 +35,7 @@ class TenantPreferenceHelper(
         val query = Query()
 
         query.addCriteria(
-            Criteria.where(ADDRESS_CITY).isEqualTo(city)
+            Criteria.where(ADDRESS_CITY).`in`(CityUtils.getCityNames(city))
         )
 
         val pageRequest = createPageRequest(page!!, size!!, sort)

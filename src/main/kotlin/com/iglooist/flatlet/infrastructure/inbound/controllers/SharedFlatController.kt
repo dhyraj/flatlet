@@ -25,18 +25,21 @@ class SharedFlatController(
     fun getFlatlet(
         @PathVariable city: String,
         @RequestParam(required = false) page: Int?,
-        @RequestParam(required = false) size: Int?,
+        @RequestParam(required = false) size: Int = defaultPageSize,
         @RequestParam(required = false) sort: String?,
         @RequestParam(required = false) locality: String?
     ): Flux<SharedFlatDto> {
-        logger.info { "Fetching shared flat data for city: $city & locality: $locality" }
+        logger.info { "Fetching shared flat data for city: $city & locality: $locality & page: $page & size: $size & sort: $sort" }
 
-        return locality?.let {
-            sharedFlatHelper.getByLocality(locality, city, page ?: 0, sort, size ?: defaultPageSize).map {
+        return (locality?.let {
+            sharedFlatHelper.getByLocality(locality, city, page ?: 0, sort, size).map {
                 SharedFlatDto.from(it)
             }
-        } ?: sharedFlatHelper.getByCity(city, page ?: 0, sort, size ?: defaultPageSize).map {
+        } ?: sharedFlatHelper.getByCity(city, page ?: 0, sort, size).map {
             SharedFlatDto.from(it)
+        }
+        ).also {
+            logger.info { "Fetched ${it.count()} shared flats for city: $city" }
         }
     }
 }
