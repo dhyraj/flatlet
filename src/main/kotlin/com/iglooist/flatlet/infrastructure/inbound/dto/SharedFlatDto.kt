@@ -4,6 +4,18 @@ import com.iglooist.flatlet.domain.models.*
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+/**
+ * Wire representation of a shared-flat listing returned by `GET /rh/v1/sharing/{city}`.
+ *
+ * Mirrors the domain `SharedFlat` with two differences: [id] is non-nullable
+ * ([from] force-unwraps it, throwing `NullPointerException` for an unsaved domain
+ * object), and the provenance ids `actorId`/`postId`/`groupId` are not exposed.
+ * [preferences] is required (non-null), matching the domain type.
+ *
+ * [toSharedFlat] is the inverse mapping for symmetry/future write endpoints; it is
+ * not called by any current handler because the API is read-only. Note it cannot
+ * restore the provenance ids, which this DTO does not carry.
+ */
 data class SharedFlatDto(
     val id: String,
     val availability: LocalDate?,
@@ -24,6 +36,7 @@ data class SharedFlatDto(
     val createdAt: LocalDateTime = LocalDateTime.now(),
     val updatedAt: LocalDateTime = LocalDateTime.now()
 ) {
+    /** Copies this DTO into a domain `SharedFlat` (currently unused — API is read-only). */
     fun toSharedFlat(): SharedFlat {
         return SharedFlat(
             id = id,
@@ -48,6 +61,10 @@ data class SharedFlatDto(
     }
 
     companion object {
+        /**
+         * Maps a domain `SharedFlat` to its wire form. Throws `NullPointerException`
+         * if `sharedFlat.id` is null (via `!!`); provenance ids are dropped.
+         */
         fun from(sharedFlat: SharedFlat): SharedFlatDto {
             return SharedFlatDto(
                 id = sharedFlat.id!!,

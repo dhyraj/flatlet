@@ -1,17 +1,31 @@
+# Flatlet runtime configuration.
+#
+# All MongoDB settings are injected from environment variables (no defaults are
+# provided, so startup fails on unresolved placeholders if they are missing).
+# See README.md "Configuration" for how to supply them (locally: `source .env`).
 spring:
   application:
     name: flatlet
   data:
     mongodb:
+      # Full Atlas SRV URI, e.g. mongodb+srv://<host>/<db>?options... — note that
+      # MongoConfig only extracts the host segment from this value and rebuilds the
+      # connection string with the credentials/database below.
       uri: ${MONGO_URI}
       database: ${MONGO_DATABASE}
       username: ${MONGO_USERNAME}
       password: ${MONGO_PASSWORD}
+      # Reactive Spring Data repositories are enabled (the DAOs extend plain
+      # repository-port interfaces, so this mainly affects auto-configuration).
       reactive-repositories: true
 
+# HTTP port (WebFlux/Netty).
 server:
   port: 8080
 
+# Actuator: only the health endpoint is exposed over HTTP.
+# show-details: always returns component (incl. MongoDB) status details — convenient
+# locally, but restrict this if the service is ever exposed beyond trusted clients.
 management:
   endpoint:
     health:
@@ -20,6 +34,8 @@ management:
       exposure:
         include: health
 
+# Custom property read by the controllers as their default page size
+# (@Value("${api.get.page-size:25}") — here 24 wins; 25 is only the code fallback).
 api:
   get:
     page-size: 24

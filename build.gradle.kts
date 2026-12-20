@@ -1,3 +1,7 @@
+// Flatlet build definition (Gradle Kotlin DSL).
+// Stack: Kotlin/JVM on Java 21, Spring Boot 3.5.0-M3 (a milestone build — hence the
+// Spring milestone repository below), WebFlux + reactive MongoDB, Reactor types
+// (Flux) exposed directly by the controllers. See README.md for details.
 plugins {
 	kotlin("jvm") version "1.9.25"
 	kotlin("plugin.spring") version "1.9.25"
@@ -38,6 +42,9 @@ dependencies {
 	implementation("org.jetbrains.kotlin:kotlin-reflect")
 
 	// jackson
+	// NOTE: kotlin-reflect and jackson-module-kotlin are each declared twice in this
+	// file (also in the blocks above). Gradle de-duplicates identical dependencies,
+	// so this is harmless but redundant — safe to remove one copy of each.
 	implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
 
 	// logging

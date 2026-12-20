@@ -8,6 +8,18 @@ import com.iglooist.flatlet.domain.models.Money
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+/**
+ * Wire representation of a whole-flat listing returned by `GET /rh/v1/flatlet/{city}`.
+ *
+ * Field-for-field mirror of the domain `Flatlet`, except [id] is non-nullable:
+ * [from] force-unwraps the domain id, so a domain object with `id == null` throws
+ * `NullPointerException` here (in practice every persisted document has an `_id`).
+ * Nested values (`Address`, `Area`, `Money`, …) are the domain types themselves,
+ * serialised directly by Jackson.
+ *
+ * [toFlatlet] is the inverse mapping for symmetry/future write endpoints; it is not
+ * called by any current handler because the API is read-only.
+ */
 data class FlatletDto(
     val id: String,
     val actorId: String? = null,
@@ -27,6 +39,7 @@ data class FlatletDto(
     val createdAt: LocalDateTime = LocalDateTime.now(),
     val updatedAt: LocalDateTime = LocalDateTime.now()
 ) {
+    /** Copies this DTO into a domain [Flatlet] (currently unused — API is read-only). */
     fun toFlatlet(): Flatlet {
         return Flatlet(
             id = id,
@@ -50,6 +63,10 @@ data class FlatletDto(
     }
 
     companion object {
+        /**
+         * Maps a domain [Flatlet] to its wire form. Throws `NullPointerException`
+         * if `flatlet.id` is null (via `!!`).
+         */
         fun from(flatlet: Flatlet): FlatletDto {
             return FlatletDto(
                 id = flatlet.id!!,

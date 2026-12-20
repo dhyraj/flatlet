@@ -13,6 +13,18 @@ import org.springframework.web.bind.annotation.RestController
 import reactor.core.publisher.Flux
 
 
+/**
+ * Read-only REST endpoint for tenant ("seeker") preferences: `GET /rh/v1/seeker/{city}`.
+ *
+ * Contract mirrors the flatlet/sharing controllers (`page` default `0`, `size` default
+ * `api.get.page-size` — 24 as configured, `@Value` fallback 25 — `sort` = MongoDB field
+ * path, `-` prefix for descending), with one difference: `locality` is declared
+ * `required = true`, so Spring rejects the request with 400 when it is missing and the
+ * city-wide [TenantPreferenceHelper.getByCity] fallback branch below is unreachable
+ * through this endpoint as currently bound. Clients must always pass `locality`.
+ *
+ * (The handler method is named `getFlatlet`, carried over from the flatlet controller.)
+ */
 @RestController
 @RequestMapping("/rh/v1/seeker")
 class TenantPreferenceController(
@@ -23,6 +35,10 @@ class TenantPreferenceController(
 
     private val logger = KotlinLogging.logger { }
 
+    /**
+     * Fetches seeker preferences for [city] in [locality] (required — see class KDoc).
+     * See the class KDoc for parameter semantics and defaults.
+     */
     @GetMapping("/{city}")
     fun getFlatlet(
         @PathVariable city: String,

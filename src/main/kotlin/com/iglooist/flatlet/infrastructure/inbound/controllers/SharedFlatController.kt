@@ -12,6 +12,23 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import reactor.core.publisher.Flux
 
+/**
+ * Read-only REST endpoint for shared-flat listings: `GET /rh/v1/sharing/{city}`.
+ *
+ * Same contract as `FlatletController`, backed by [SharedFlatHelper]: [locality]
+ * narrows the search to one locality (absent = whole city), `page` defaults to `0`,
+ * `size` defaults to the injected `api.get.page-size` (24 as configured in
+ * `application.yaml`, `@Value` fallback 25 — note this controller declares a non-null
+ * `size` defaulting to that value rather than `size ?: defaultPageSize`), and `sort`
+ * accepts a MongoDB field path optionally prefixed with `-` for descending.
+ *
+ * (The handler method is still named `getFlatlet`, carried over from the flatlet
+ * controller it was copied from.)
+ *
+ * Logging note: the trailing `logger.info { "Fetched ${it.count()} ..." }` interpolates
+ * the `Mono<Long>` returned by `Flux.count()` (its `toString()`), not the actual element
+ * count, so this line does not report how many flats were returned.
+ */
 @RestController
 @RequestMapping("/rh/v1/sharing")
 class SharedFlatController(
@@ -21,6 +38,10 @@ class SharedFlatController(
 
     private val logger = KotlinLogging.logger { }
 
+    /**
+     * Fetches shared flats for [city], narrowed to [locality] when given.
+     * See the class KDoc for parameter semantics and defaults.
+     */
     @GetMapping("/{city}")
     fun getFlatlet(
         @PathVariable city: String,

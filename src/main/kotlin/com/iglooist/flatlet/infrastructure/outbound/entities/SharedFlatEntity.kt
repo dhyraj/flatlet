@@ -7,6 +7,16 @@ import org.springframework.data.mongodb.core.mapping.Document
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+/**
+ * MongoDB document for the `shared_flat` collection — the stored shape of a
+ * shared-flat listing, field-for-field identical to the domain `SharedFlat`
+ * (including the provenance ids, unlike `SharedFlatDto` which drops them).
+ *
+ * [toSharedFlat] is used on every read by `SharedFlatDao`; it force-unwraps [id].
+ * [from] is the inverse mapping — it does **not** copy the domain object's `id`
+ * (entity is left id-less, as for a not-yet-persisted document) and is currently
+ * unused because the API has no write paths.
+ */
 @Document(collection = SHARED_FLAT_COLLECTION_NAME)
 data class SharedFlatEntity(
     @Id
@@ -32,6 +42,7 @@ data class SharedFlatEntity(
     val createdAt: LocalDateTime = LocalDateTime.now(),
     val updatedAt: LocalDateTime = LocalDateTime.now()
 ) {
+    /** Maps this document to the domain `SharedFlat`. Throws `NullPointerException` if [id] is null. */
     fun toSharedFlat(): SharedFlat {
         return SharedFlat(
             id = id!!,
@@ -59,6 +70,10 @@ data class SharedFlatEntity(
     }
 
     companion object {
+        /**
+         * Maps a domain `SharedFlat` to a document. The domain `id` is intentionally not
+         * copied (see class KDoc); currently unused — there are no write paths yet.
+         */
         fun from(sharedFlat: SharedFlat): SharedFlatEntity {
             return SharedFlatEntity(
                 actorId = sharedFlat.actorId,
@@ -85,6 +100,3 @@ data class SharedFlatEntity(
         }
     }
 }
-
-
-

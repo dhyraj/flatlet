@@ -11,6 +11,19 @@ import org.springframework.data.mongodb.core.mapping.Document
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+/**
+ * MongoDB document for the `flat_let` collection (see `DbConstant`) — the stored shape
+ * of a whole-flat listing, field-for-field identical to the domain `Flatlet`.
+ *
+ * Keeping a separate entity type (instead of persisting the domain class directly)
+ * keeps storage concerns (`@Document`, `@Id`) out of the domain layer. Nested values
+ * reuse the domain types (`Address`, `Area`, `Money`, `Furnish`) and are stored embedded.
+ *
+ * [toFlatlet] is used on every read by `FlatletDao`; it force-unwraps [id], so a
+ * document without `_id` would throw. [from] is the inverse mapping — note it does
+ * **not** copy the domain object's `id` (the entity is left id-less, as for a not-yet
+ * -persisted document) and is currently unused because the API has no write paths.
+ */
 @Document(collection = FLATLET_COLLECTION_NAME)
 data class FlatletEntity(
     @Id
@@ -32,6 +45,7 @@ data class FlatletEntity(
     val createdAt: LocalDateTime = LocalDateTime.now(),
     val updatedAt: LocalDateTime = LocalDateTime.now()
 ) {
+    /** Maps this document to the domain `Flatlet`. Throws `NullPointerException` if [id] is null. */
     fun toFlatlet(): Flatlet {
         return Flatlet(
             id = id!!,
@@ -55,6 +69,10 @@ data class FlatletEntity(
     }
 
     companion object {
+        /**
+         * Maps a domain `Flatlet` to a document. The domain `id` is intentionally not
+         * copied (see class KDoc); currently unused — there are no write paths yet.
+         */
         fun from(flatlet: Flatlet): FlatletEntity {
             return FlatletEntity(
                 actorId = flatlet.actorId,
