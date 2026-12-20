@@ -1,0 +1,48 @@
+# gitleaks configuration for flatlet.
+# Docs: https://github.com/gitleaks/gitleaks (config format v8)
+#
+# Strategy: use all default rules, plus a narrow allowlist for the placeholder
+# strings used in documentation/comments (README examples, MongoConfig KDoc).
+# The allowlist matches only those literal placeholders — a real credentialed
+# URI or assigned password in code still fails the pre-commit hook and CI.
+title = "flatlet gitleaks config"
+
+[extend]
+useDefault = true
+
+# Custom rules: gitleaks' stock MongoDB/generic rules did NOT fire on a
+# credentialed mongodb+srv://user:pass@host URI in testing, so enforce the two
+# shapes that matter for this project explicitly. Placeholders in docs are
+# covered by the allowlist below; the hook/config files themselves contain
+# pattern literals and are path-allowlisted.
+[[rules]]
+id = "flatlet-credentialed-uri"
+description = "Credentialed connection URI (scheme://user:password@host) — use env vars, never literals"
+regex = '''(?i)(mongodb(\+srv)?|postgres(ql)?|mysql|redis|amqp)://[^/\s\"'<>]+:[^/\s\"'<>@]+@[^\s\"'<>]+'''
+tags = ["credentials", "uri"]
+
+[[rules]]
+id = "flatlet-secret-assignment"
+description = "Literal password/secret/token assignment — use env vars, never literals"
+regex = '''(?i)\b(password|passwd|secret|token|api[_-]?key)\b\s*[:=]\s*["'][^'\s<$][^'\s<]{7,}["']'''
+tags = ["credentials", "assignment"]
+
+[allowlist]
+description = "Documentation placeholders and variable interpolation, not real secrets"
+paths = [
+  '''^\.githooks/pre-commit$''',
+  '''^\.gitleaks\.toml$''',
+]
+# Literal placeholder credentials used in README / KDoc examples.
+regexes = [
+  '''user:pass@''',
+  '''user:password@''',
+  '''<db-password>''',
+  '''<cluster-host>''',
+  '''<db-user>''',
+  '''<host>''',
+  '''mongodb\+srv://<''',
+  # MongoConfig builds the URI from separate env vars:
+  # "mongodb+srv://$username:$password@<host>..." — variables, not literals.
+  '''\$\{?[A-Za-z_]+\}?:\$\{?[A-Za-z_]+\}?@''',
+]

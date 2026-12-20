@@ -1,0 +1,44 @@
+#!/bin/sh
+# Pre-commit secret scan for flatlet.
+#
+# Runs gitleaks over staged changes (output redacted). Activate once per clone with:
+#     git config core.hooksPath .githooks
+# Requires gitleaks:  brew install gitleaks
+#
+# If gitleaks is missing, falls back to a minimal regex scan of the staged diff
+# (private keys + credentialed URIs + literal password/token assignments).
+# The fallback is a safety net only — install gitleaks for real coverage.
+
+if command -v gitleaks >/dev/null 2>&1; then
+    exec gitleaks git --pre-commit --staged --redact --config .gitleaks.toml
+fi
+
+echo "pre-commit: gitleaks not found — install it with: brew install gitleaks" >&2
+echo "pre-commit: falling back to basic staged-diff pattern scan" >&2
+
+staged=$(git diff --cached -U0 --no-color | grep '^+' | grep -v '^+++' || true)
+fail=0
+
+# Private key material
+if printf '%s\n' "$staged" | grep -qE 'BEGIN [A-Z ]*PRIVATE KEY'; then
+    echo "pre-commit: private key material detected in staged changes — refusing to commit" >&2
+    fail=1
+fi
+
+# Credentialed connection URIs with literal (non-variable, non-placeholder) passwords
+if printf '%s\n' "$staged" \
+    | grep -E '(mongodb(\+srv)?|postgres(ql)?|mysql|redis|amqp)://[^/@[:space:]'\''"]+:[^/@[:space:]'\''"$][^/@[:space:]'\''"]*@' \
+    | grep -qvE 'user:pass@|user:password@|<|\*\*\*\*|example'; then
+    echo "pre-commit: credentialed connection URI detected in staged changes — refusing to commit" >&2
+    fail=1
+fi
+
+# Literal password/secret/token assignments (quoted value, not a placeholder/variable)
+if printf '%s\n' "$staged" \
+    | grep -E '(password|passwd|secret|token|api[_-]?key)[[:space:]]*[:=][[:space:]]*["'\''][^"'\''$<]{8,}["'\'']' \
+    | grep -qvE '\$\{|<|\*\*\*\*|example|your[-_]'; then
+    echo "pre-commit: literal secret assignment detected in staged changes — refusing to commit" >&2
+    fail=1
+fi
+
+exit $fail

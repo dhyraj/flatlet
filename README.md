@@ -235,6 +235,29 @@ with a credential-embedded Atlas URI it currently fails in `MongoConfig` (limita
 7 — verified pre-existing on `HEAD`, not a test/environment fluke). There is no
 other automated coverage yet — controllers, query helpers and DAOs are untested.
 
+## Security
+
+Secrets are never committed: `.env` and `.idea/` are gitignored, and all MongoDB
+settings come from environment variables. Two layers keep it that way:
+
+1. **GitHub** — enable **Secret scanning** and **Push protection** in the repo's
+   *Settings → Code security* (public repos: free). Push protection blocks a push
+   server-side even if a local hook is bypassed; a leaked credential must still be
+   rotated immediately.
+2. **Local pre-commit hook** — blocks committing likely secrets before they leave
+   your machine, using [gitleaks](https://github.com/gitleaks/gitleaks):
+
+   ```bash
+   brew install gitleaks                      # macOS; see gitleaks releases for other OSes
+   git config core.hooksPath .githooks        # once per clone, uses the tracked hook
+   ```
+
+   The hook (`.githooks/pre-commit`, config in `.gitleaks.toml`) scans staged
+   changes with redacted output. A full-history check is
+   `gitleaks git . --redact` (currently: no leaks found). If it ever flags
+   something real: **rotate the credential first**, then remove it from history —
+   deleting the line alone is not enough, since it remains in git history.
+
 ## Known limitations / tech debt
 
 Found during review; documented here rather than silently fixed, since behaviour
