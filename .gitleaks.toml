@@ -29,6 +29,9 @@ tags = ["credentials", "assignment"]
 
 [allowlist]
 description = "Documentation placeholders and variable interpolation, not real secrets"
+# regexTarget "line": match placeholders anywhere on the source line (the default
+# target is the secret match itself, which did not allowlist doc examples).
+regexTarget = "line"
 paths = [
   '''^\.githooks/pre-commit$''',
   '''^\.gitleaks\.toml$''',
